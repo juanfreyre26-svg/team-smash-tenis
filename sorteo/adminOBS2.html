@@ -1,0 +1,1246 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team Smash Tenis - Sorteo Masters Finals 2026</title>
+
+<style>
+:root {
+  --bg: #071321;
+  --panel: #102238;
+  --panel2: #152d46;
+  --blue: #1677e8;
+  --blue2: #0955ae;
+  --gold: #e8bd59;
+  --white: #f5f8fc;
+  --muted: #9eb0c4;
+  --green: #26c281;
+  --red: #e85d65;
+  --border: rgba(255,255,255,.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--white);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button, input, textarea, select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 18px;
+  font-weight: 800;
+  transition: .2s;
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+}
+
+.primary {
+  color: white;
+  background: linear-gradient(135deg, #1686ff, #0755b6);
+}
+
+.gold {
+  color: #152033;
+  background: linear-gradient(135deg, #ffe39a, #d6a83f);
+}
+
+.secondary {
+  color: white;
+  background: #29435f;
+}
+
+.danger {
+  color: white;
+  background: #a83240;
+}
+
+.success {
+  color: white;
+  background: #16865d;
+}
+
+header {
+  min-height: 100px;
+  padding: 18px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  background: #091a2d;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.logo {
+  width: 58px;
+  height: 58px;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  font-size: 21px;
+  font-weight: 900;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 21px;
+  letter-spacing: 1px;
+}
+
+.brand p {
+  margin: 5px 0 0;
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 2px;
+  font-weight: bold;
+}
+
+.header-info {
+  text-align: right;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.container {
+  max-width: 1600px;
+  margin: auto;
+  padding: 24px;
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 22px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 20px;
+  min-width: 0;
+}
+
+.panel h2 {
+  font-size: 16px;
+  margin: 0 0 18px;
+  letter-spacing: 1px;
+}
+
+.field {
+  margin-bottom: 17px;
+}
+
+.field label {
+  display: block;
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  padding: 12px;
+  color: white;
+  background: #081827;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+}
+
+.field textarea {
+  min-height: 240px;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--blue);
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 7px;
+  line-height: 1.5;
+}
+
+.full {
+  width: 100%;
+}
+
+.config-actions {
+  display: grid;
+  gap: 9px;
+}
+
+.main-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.draw-panel {
+  text-align: center;
+  padding: 25px;
+  background:
+    radial-gradient(ellipse at center, #183d65 0%, #10253d 55%, #0b1b2d 100%);
+  border: 1px solid rgba(232,189,89,.35);
+  border-radius: 16px;
+}
+
+.eyebrow {
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 4px;
+}
+
+.draw-panel h2 {
+  font-size: 23px;
+  margin: 12px 0 5px;
+}
+
+.draw-name {
+  min-height: 115px;
+  display: grid;
+  place-items: center;
+  padding: 15px;
+  color: white;
+  font-size: clamp(28px, 4vw, 48px);
+  font-weight: 900;
+  text-transform: uppercase;
+  text-shadow: 0 4px 20px rgba(0,0,0,.5);
+  overflow-wrap: anywhere;
+}
+
+.draw-name.animating {
+  color: var(--gold);
+  animation: pulse .22s infinite alternate;
+}
+
+@keyframes pulse {
+  from { transform: scale(.97); opacity: .7; }
+  to { transform: scale(1.03); opacity: 1; }
+}
+
+.draw-name.winner {
+  color: var(--gold);
+  animation: reveal .55s ease-out;
+}
+
+@keyframes reveal {
+  0% { transform: scale(.65); opacity: 0; }
+  65% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+.draw-status {
+  color: var(--muted);
+  min-height: 22px;
+  font-size: 13px;
+  margin: 5px 0 17px;
+}
+
+.draw-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.draw-button {
+  min-width: 220px;
+  padding: 17px 28px;
+  font-size: 19px;
+  letter-spacing: 2px;
+  box-shadow: 0 5px 25px rgba(22,119,232,.25);
+}
+
+.assign-section {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.assign-title {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.assign-buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.group-button {
+  min-width: 58px;
+  color: white;
+  background: #29435f;
+  border: 1px solid rgba(255,255,255,.12);
+  font-size: 17px;
+}
+
+.group-button:disabled {
+  opacity: .3;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.stat {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 17px;
+  text-align: center;
+}
+
+.stat strong {
+  display: block;
+  color: var(--gold);
+  font-size: 28px;
+}
+
+.stat span {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 5px;
+  letter-spacing: 1px;
+}
+
+.groups-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.groups-heading h2 {
+  margin: 0;
+}
+
+.groups-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.group-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.group-header {
+  padding: 13px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #183552;
+}
+
+.group-header strong {
+  color: var(--gold);
+  font-size: 18px;
+}
+
+.group-header span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.group-list {
+  padding: 10px 14px;
+}
+
+.player-slot {
+  min-height: 42px;
+  padding: 9px 10px;
+  margin: 5px 0;
+  border-radius: 7px;
+  background: rgba(255,255,255,.045);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.player-slot .number {
+  color: var(--muted);
+  width: 20px;
+}
+
+.player-slot.latest {
+  background: rgba(232,189,89,.17);
+  border: 1px solid rgba(232,189,89,.5);
+  color: var(--gold);
+  font-weight: bold;
+}
+
+.empty {
+  color: #61768d;
+  font-style: italic;
+}
+
+.footer {
+  text-align: center;
+  padding: 20px;
+  color: #71869d;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+/* MODO TRANSMISION */
+
+body.public-mode {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at center top, #153b61 0%, #08182a 60%, #050e19 100%);
+}
+
+body.public-mode header {
+  height: 12vh;
+  min-height: 0;
+  padding: 1vh 3vw;
+}
+
+body.public-mode .logo {
+  width: 6vh;
+  height: 6vh;
+  font-size: 2vh;
+}
+
+body.public-mode .brand h1 {
+  font-size: 2.5vh;
+}
+
+body.public-mode .brand p {
+  font-size: 1.2vh;
+}
+
+body.public-mode .header-info {
+  font-size: 1.4vh;
+}
+
+body.public-mode .container {
+  max-width: none;
+  height: 83vh;
+  padding: 1.5vh 2vw;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5vh;
+}
+
+body.public-mode .admin-grid {
+  display: block;
+  height: 100%;
+}
+
+body.public-mode .admin-panel {
+  display: none;
+}
+
+body.public-mode .main-content {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-rows: 1fr auto;
+  gap: 1.5vh 2vw;
+}
+
+body.public-mode .draw-panel {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2vh 2vw;
+}
+
+body.public-mode .eyebrow {
+  font-size: 1.7vh;
+}
+
+body.public-mode .draw-panel h2 {
+  font-size: 3vh;
+}
+
+body.public-mode .draw-name {
+  min-height: 18vh;
+  font-size: 5vh;
+}
+
+body.public-mode .draw-status {
+  font-size: 1.5vh;
+  margin: 0 0 1vh;
+}
+
+body.public-mode .draw-button {
+  min-width: 18vw;
+  font-size: 2.3vh;
+  padding: 1.8vh 2vw;
+}
+
+body.public-mode .assign-section {
+  margin-top: 1.5vh;
+  padding-top: 1.5vh;
+}
+
+body.public-mode .assign-title {
+  font-size: 1.3vh;
+}
+
+body.public-mode .group-button {
+  min-width: 4vw;
+  font-size: 1.8vh;
+  padding: 1vh 1.3vw;
+}
+
+body.public-mode .stats {
+  grid-column: 1;
+  grid-row: 2;
+  gap: 1vw;
+}
+
+body.public-mode .stat {
+  padding: 1vh;
+}
+
+body.public-mode .stat strong {
+  font-size: 3vh;
+}
+
+body.public-mode .stat span {
+  font-size: 1vh;
+}
+
+body.public-mode .results-panel {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  overflow: auto;
+  min-height: 0;
+}
+
+body.public-mode .groups-heading {
+  margin-bottom: 1vh;
+}
+
+body.public-mode .groups-heading h2 {
+  font-size: 2vh;
+}
+
+body.public-mode .groups-grid {
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 1vh 1vw;
+}
+
+body.public-mode .group-header {
+  padding: 1vh 1vw;
+}
+
+body.public-mode .group-header strong {
+  font-size: 2vh;
+}
+
+body.public-mode .group-header span {
+  font-size: 1.1vh;
+}
+
+body.public-mode .group-list {
+  padding: .5vh .7vw;
+}
+
+body.public-mode .player-slot {
+  min-height: 3.5vh;
+  padding: .5vh .7vw;
+  margin: .4vh 0;
+  font-size: 1.5vh;
+}
+
+body.public-mode .footer {
+  height: 5vh;
+  padding: 1.5vh;
+  font-size: 1.2vh;
+}
+
+body.public-mode .transmission-exit {
+  position: fixed;
+  right: 12px;
+  bottom: 8px;
+  z-index: 20;
+  padding: 7px 10px;
+  opacity: .25;
+  font-size: 10px;
+}
+
+body.public-mode .transmission-exit:hover {
+  opacity: 1;
+}
+
+
+.player-slot.reveal {
+  animation: playerReveal .42s ease-out both;
+}
+@keyframes playerReveal {
+  from { opacity: 0; transform: translateY(12px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.draw-name.rolling {
+  color: var(--gold);
+  animation: pulse .16s infinite alternate;
+}
+
+@media(max-width: 850px) {
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+  .groups-grid {
+    grid-template-columns: 1fr;
+  }
+  .stats {
+    grid-template-columns: repeat(2,1fr);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">TS</div>
+    <div>
+      <h1>TEAM SMASH TENIS</h1>
+      <p>MASTERS FINALS 2026</p>
+    </div>
+  </div>
+
+  <div class="header-info">
+    <strong>CAMPEONATO RELÁMPAGO · SINGLES</strong><br>
+    09 DICIEMBRE 2026 · LEONCIO PRADO<br>
+    CATEGORÍA 5TA LIBRE
+  </div>
+</header>
+
+<div class="container">
+  <div class="admin-grid">
+
+    <!-- PANEL ADMINISTRADOR -->
+
+    <aside class="panel admin-panel">
+      <h2>⚙ CONFIGURACIÓN DEL SORTEO</h2>
+
+      <div class="field">
+        <label>CANTIDAD DE GRUPOS</label>
+        <select id="groupCount">
+          <option value="2">2 grupos</option>
+          <option value="3">3 grupos</option>
+          <option value="4" selected>4 grupos</option>
+          <option value="5">5 grupos</option>
+          <option value="6">6 grupos</option>
+          <option value="7">7 grupos</option>
+          <option value="8">8 grupos</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>PARTICIPANTES POR GRUPO</label>
+        <input id="groupCapacity" type="number" min="2" max="16" value="4">
+      </div>
+
+      <div class="field">
+        <label>LISTA DE PARTICIPANTES</label>
+        <textarea id="participantsInput" placeholder="Escribe un participante por línea...">
+Bruce Marin
+Antonio Onofre
+Edgar Arcela
+Piero Torres
+Fabrizio Diaz
+Marco Melendez
+Javier Cornejo
+Ennio Cornejo
+Luis Rivera
+Carlos Podesta
+Julián Londoño
+Luis Paulino
+Alonso Paulino
+Adriano Paulino
+Randi Caldera
+Oliver Cordova</textarea>
+        <div class="hint">
+          Ingresa un nombre por línea. No se permiten nombres repetidos.
+        </div>
+      </div>
+
+      <div class="config-actions">
+        <button class="primary full" id="startBtn">CARGAR PARTICIPANTES</button>
+        <button class="secondary full" id="exportBtn">EXPORTAR RESULTADOS JSON</button>
+        <button class="danger full" id="resetBtn">REINICIAR SORTEO</button>
+        <button class="gold full" id="transmissionBtn">ACTIVAR MODO TRANSMISIÓN</button>
+      </div>
+
+      <p class="hint">
+        Los cambios de configuración se aplican al cargar los participantes.
+        El sorteo funciona en memoria mientras mantengas abierta esta página.
+      </p>
+    </aside>
+
+    <!-- AREA PRINCIPAL -->
+
+    <main class="main-content">
+
+      <section class="draw-panel">
+        <div class="eyebrow">OFFICIAL GROUP DRAW</div>
+        <h2>SORTEO AUTOMÁTICO DE GRUPOS</h2>
+        <div id="drawName" class="draw-name">TEAM SMASH TENIS</div>
+        <div id="drawStatus" class="draw-status">
+          Carga los participantes y presiona el botón para generar todos los grupos.
+        </div>
+        <div class="draw-actions">
+          <button id="drawBtn" class="primary draw-button" disabled>
+            🎲 SORTEAR GRUPOS
+          </button>
+        </div>
+      </section>
+
+      <!-- ESTADÍSTICAS -->
+
+      <section class="stats">
+        <div class="stat">
+          <strong id="totalPlayers">0</strong>
+          <span>PARTICIPANTES</span>
+        </div>
+
+        <div class="stat">
+          <strong id="drawnPlayers">0</strong>
+          <span>ASIGNADOS</span>
+        </div>
+
+        <div class="stat">
+          <strong id="pendingPlayers">0</strong>
+          <span>PENDIENTES</span>
+        </div>
+
+        <div class="stat">
+          <strong id="progress">0%</strong>
+          <span>PROGRESO</span>
+        </div>
+      </section>
+
+      <!-- RESULTADOS -->
+
+      <section class="panel results-panel">
+
+        <div class="groups-heading">
+          <h2>🏆 RESULTADOS DEL SORTEO</h2>
+          <span class="hint" id="groupSummary"></span>
+        </div>
+
+        <div id="groupsGrid" class="groups-grid">
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div class="footer">
+  TEAM SMASH TENIS · MASTERS FINALS 2026 · EL CAMINO HACIA LA GLORIA
+</div>
+
+<button class="secondary transmission-exit" id="exitTransmission" style="display:none">
+  SALIR [ESC]
+</button>
+
+<script>
+/* ==========================================
+   TEAM SMASH TENIS - SORTEO AUTOMÁTICO
+   JavaScript puro / Sin Firebase
+========================================== */
+
+const $ = id => document.getElementById(id);
+const letters = ["A","B","C","D","E","F","G","H"];
+
+let players = [];
+let groups = [];
+let familyGroups = [];
+let hasDrawn = false;
+let publicMode = false;
+let isAnimating = false;
+let revealSequence = [];
+let revealedCount = 0;
+let animationTimer = null;
+
+function setStatus(message) {
+  $("drawStatus").textContent = message;
+}
+
+function normalizeName(name) {
+  return name.trim().toLocaleLowerCase("es");
+}
+
+function shuffle(items) {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+// Restricciones familiares internas: no se muestran en la interfaz.
+// Agrega aquí otros grupos familiares cuando corresponda.
+const INTERNAL_FAMILY_GROUPS = [
+  ["Javier Cornejo", "Ennio Cornejo"],
+  ["Luis Paulino", "Alonso Paulino","Adriano Paulino"]
+];
+
+function getInternalFamilyGroups(names) {
+  const known = new Map(names.map(name => [normalizeName(name), name]));
+  const parsed = [];
+
+  INTERNAL_FAMILY_GROUPS.forEach(family => {
+    const present = family
+      .map(name => known.get(normalizeName(name)))
+      .filter(Boolean);
+
+    // Solo se aplica la restricción cuando dos o más familiares
+    // incluidos en la configuración interna están en la lista del torneo.
+    if (present.length >= 2) parsed.push(present);
+  });
+
+  return parsed;
+}
+
+function buildForbiddenMap(names, relations) {
+  const forbidden = new Map(names.map(name => [name, new Set()]));
+  relations.forEach(family => {
+    family.forEach(name => {
+      family.forEach(other => {
+        if (name !== other) forbidden.get(name).add(other);
+      });
+    });
+  });
+  return forbidden;
+}
+
+/*
+  Busca una distribución aleatoria que:
+  - respete la capacidad de cada grupo;
+  - reparta a los participantes de forma equilibrada;
+  - nunca ubique familiares de una misma relación juntos.
+  Usa backtracking para no aceptar una distribución inválida.
+*/
+function createValidDraw(names, groupCount, capacity, relations) {
+  const baseSize = Math.floor(names.length / groupCount);
+  const remainder = names.length % groupCount;
+  const targetSizes = Array(groupCount).fill(baseSize);
+
+  shuffle(Array.from({ length: groupCount }, (_, i) => i))
+    .slice(0, remainder)
+    .forEach(index => targetSizes[index]++);
+
+  if (targetSizes.some(size => size > capacity)) {
+    return { error: "La cantidad de participantes supera la capacidad configurada." };
+  }
+
+  const forbidden = buildForbiddenMap(names, relations);
+  const randomOrder = shuffle(names);
+  randomOrder.sort((a, b) =>
+    forbidden.get(b).size - forbidden.get(a).size
+  );
+
+  const result = Array.from({ length: groupCount }, () => []);
+
+  function search(position) {
+    if (position === randomOrder.length) return true;
+
+    const player = randomOrder[position];
+    const candidates = shuffle(
+      Array.from({ length: groupCount }, (_, i) => i)
+        .filter(index => result[index].length < targetSizes[index])
+    );
+
+    // Prioriza grupos menos llenos, manteniendo aleatoriedad entre iguales.
+    candidates.sort((a, b) => result[a].length - result[b].length);
+
+    for (const groupIndex of candidates) {
+      const conflicts = forbidden.get(player);
+      const hasRelative = result[groupIndex].some(member => conflicts.has(member));
+      if (hasRelative) continue;
+
+      result[groupIndex].push(player);
+      if (search(position + 1)) return true;
+      result[groupIndex].pop();
+    }
+    return false;
+  }
+
+  if (!search(0)) {
+    return {
+      error: "No existe una distribución válida con estas restricciones familiares y esta cantidad de grupos. Revisa las relaciones o aumenta la cantidad de grupos."
+    };
+  }
+
+  return {
+    groups: result.map((members, index) => ({
+      name: letters[index],
+      players: shuffle(members),
+      capacity: targetSizes[index]
+    }))
+  };
+}
+
+function startTournament() {
+  const count = Number($("groupCount").value);
+  const capacity = Number($("groupCapacity").value);
+  const names = $("participantsInput").value
+    .split(/\r?\n/)
+    .map(name => name.trim())
+    .filter(Boolean);
+
+  const uniqueNames = [...new Set(names.map(normalizeName))];
+
+  if (!names.length) {
+    alert("Ingresa los nombres de los participantes.");
+    return;
+  }
+  if (uniqueNames.length !== names.length) {
+    alert("Hay nombres repetidos. Corrige la lista antes de continuar.");
+    return;
+  }
+  if (!Number.isInteger(capacity) || capacity < 2 || capacity > 16) {
+    alert("La capacidad por grupo debe estar entre 2 y 16.");
+    return;
+  }
+  if (names.length > count * capacity) {
+    alert(`Hay ${names.length} participantes, pero la capacidad máxima es ${count * capacity}.`);
+    return;
+  }
+
+  if (!confirm(`¿Cargar ${names.length} participantes y preparar el sorteo automático?`)) {
+    return;
+  }
+
+  players = names;
+  familyGroups = getInternalFamilyGroups(names);
+  groups = [];
+  hasDrawn = false;
+
+  $("drawName").textContent = "TEAM SMASH TENIS";
+  $("drawName").className = "draw-name";
+  $("drawBtn").disabled = false;
+  setStatus("Participantes cargados. Presiona SORTEAR GRUPOS para generar la distribución completa.");
+  render();
+}
+
+function drawAllGroups() {
+  if (isAnimating) return;
+
+  if (!players.length) {
+    setStatus("Primero debes cargar los participantes en el panel de administración.");
+    return;
+  }
+
+  if (hasDrawn && !confirm("¿Deseas volver a sortear? Se reemplazarán todos los grupos actuales.")) {
+    return;
+  }
+
+  const count = Number($("groupCount").value);
+  const capacity = Number($("groupCapacity").value);
+  const outcome = createValidDraw(players, count, capacity, familyGroups);
+
+  if (outcome.error) {
+    setStatus(outcome.error);
+    alert(outcome.error);
+    return;
+  }
+
+  groups = outcome.groups;
+  hasDrawn = true;
+  isAnimating = true;
+  revealedCount = 0;
+  revealSequence = [];
+
+  // Secuencia visual por rondas: primero el primer jugador de cada grupo,
+  // luego el segundo de cada grupo, y así sucesivamente.
+  const maxPlayers = Math.max(...groups.map(group => group.players.length));
+  for (let round = 0; round < maxPlayers; round++) {
+    groups.forEach((group, groupIndex) => {
+      if (group.players[round]) {
+        revealSequence.push({
+          groupIndex,
+          player: group.players[round],
+          round
+        });
+      }
+    });
+  }
+
+  $("drawBtn").disabled = true;
+  $("drawBtn").textContent = "SORTEANDO...";
+  $("drawName").className = "draw-name rolling";
+  setStatus("¡Comienza el sorteo! Los participantes se están distribuyendo en los grupos...");
+  render();
+
+  // Primera fase: ruleta de nombres para dar emoción al sorteo en OBS.
+  let spins = 0;
+  const spinTimer = setInterval(() => {
+    const randomName = players[Math.floor(Math.random() * players.length)];
+    $("drawName").textContent = randomName;
+    spins++;
+
+    if (spins >= 24) {
+      clearInterval(spinTimer);
+      $("drawName").textContent = "¡GRUPOS EN FORMACIÓN!";
+      $("drawName").className = "draw-name winner";
+
+      // Segunda fase: revelar los jugadores de uno en uno en la tabla.
+      let index = 0;
+      animationTimer = setInterval(() => {
+        if (index >= revealSequence.length) {
+          clearInterval(animationTimer);
+          animationTimer = null;
+          isAnimating = false;
+          revealedCount = revealSequence.length;
+          $("drawName").textContent = "¡SORTEO COMPLETADO!";
+          $("drawName").className = "draw-name winner";
+          $("drawBtn").disabled = false;
+          $("drawBtn").textContent = "🎲 VOLVER A SORTEAR";
+          setStatus("¡Sorteo completado! Todos los grupos están listos y las restricciones internas fueron respetadas.");
+          render();
+          return;
+        }
+
+        const item = revealSequence[index];
+        $("drawName").textContent = item.player;
+        $("drawName").className = "draw-name winner";
+        revealedCount = index + 1;
+        index++;
+        render();
+        setStatus(`Asignando participantes... ${revealedCount} de ${revealSequence.length}`);
+      }, 520);
+    }
+  }, 85);
+}
+
+function totalAssigned() {
+  return groups.reduce((sum, group) => sum + group.players.length, 0);
+}
+
+function renderGroups() {
+  const grid = $("groupsGrid");
+  grid.innerHTML = "";
+
+  // Solo muestra los jugadores cuya animación de asignación ya se reveló.
+  const visibleByGroup = groups.map(() => []);
+  revealSequence.slice(0, revealedCount).forEach(item => {
+    visibleByGroup[item.groupIndex].push(item.player);
+  });
+
+  groups.forEach((group, groupIndex) => {
+    const card = document.createElement("div");
+    card.className = "group-card";
+
+    const header = document.createElement("div");
+    header.className = "group-header";
+
+    const title = document.createElement("strong");
+    title.textContent = "GRUPO " + group.name;
+
+    const count = document.createElement("span");
+    count.textContent = `${visibleByGroup[groupIndex].length} / ${group.players.length} PARTICIPANTES`;
+
+    header.append(title, count);
+
+    const list = document.createElement("div");
+    list.className = "group-list";
+
+    const slotsToShow = Math.max(group.capacity || group.players.length, 1);
+    for (let i = 0; i < slotsToShow; i++) {
+      const slot = document.createElement("div");
+      slot.className = "player-slot";
+
+      const number = document.createElement("span");
+      number.className = "number";
+      number.textContent = `${i + 1}.`;
+
+      const name = document.createElement("span");
+      const visiblePlayer = visibleByGroup[groupIndex][i];
+
+      if (visiblePlayer) {
+        name.textContent = visiblePlayer;
+        if (isAnimating && i === visibleByGroup[groupIndex].length - 1) {
+          slot.classList.add("reveal");
+        }
+      } else {
+        name.textContent = isAnimating ? "Sorteando..." : "Por sortear";
+        name.className = "empty";
+      }
+
+      slot.append(number, name);
+      list.appendChild(slot);
+    }
+
+    card.append(header, list);
+    grid.appendChild(card);
+  });
+
+  $("groupSummary").textContent = hasDrawn
+    ? (isAnimating
+        ? `${groups.length} GRUPOS · SORTEO EN CURSO`
+        : `${groups.length} GRUPOS · SORTEO COMPLETADO`)
+    : `${Number($("groupCount").value)} GRUPOS CONFIGURADOS`;
+}
+
+function render() {
+  const assigned = hasDrawn ? revealedCount : 0;
+  const total = players.length;
+  const pending = total - assigned;
+
+  $("totalPlayers").textContent = total;
+  $("drawnPlayers").textContent = assigned;
+  $("pendingPlayers").textContent = pending;
+  $("progress").textContent = total ? `${Math.round(assigned / total * 100)}%` : "0%";
+  $("drawBtn").disabled = total === 0 || isAnimating;
+  renderGroups();
+}
+
+function enterTransmission() {
+  if (!players.length) {
+    alert("Primero carga los participantes en el panel de administración.");
+    return;
+  }
+  publicMode = true;
+  document.body.classList.add("public-mode");
+  $("transmissionBtn").textContent = "MODO TRANSMISIÓN ACTIVO";
+  $("exitTransmission").style.display = "block";
+}
+
+function exitTransmissionMode() {
+  publicMode = false;
+  document.body.classList.remove("public-mode");
+  $("transmissionBtn").textContent = "ACTIVAR MODO TRANSMISIÓN";
+  $("exitTransmission").style.display = "none";
+}
+
+function exportResults() {
+  if (!hasDrawn) {
+    alert("Primero debes generar los grupos.");
+    return;
+  }
+
+  const data = {
+    torneo: "TEAM SMASH TENIS - MASTERS FINALS 2026",
+    fecha: "09/12/2026",
+    sede: "Leoncio Prado",
+    categoria: "5ta libre",
+    participantes: players.length,
+    grupos: groups.map(group => ({
+      grupo: group.name,
+      participantes: group.players
+    })),
+    restriccionesFamiliares: familyGroups
+  };
+
+  const blob = new Blob([JSON.stringify(data, null, 2)], {
+    type: "application/json"
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "Team-Smash-Masters-Finals-2026.json";
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function resetTournament() {
+  if (!confirm("¿Estás seguro de reiniciar todo el sorteo?")) return;
+
+  if (animationTimer) clearInterval(animationTimer);
+  animationTimer = null;
+  isAnimating = false;
+  revealSequence = [];
+  revealedCount = 0;
+  $("drawBtn").textContent = "🎲 SORTEAR GRUPOS";
+
+  players = [];
+  groups = [];
+  familyGroups = [];
+  hasDrawn = false;
+
+  $("participantsInput").value = "";
+  $("drawName").textContent = "TEAM SMASH TENIS";
+  $("drawName").className = "draw-name";
+  setStatus("Sorteo reiniciado. Carga los participantes para comenzar.");
+  render();
+}
+
+$("startBtn").addEventListener("click", startTournament);
+$("drawBtn").addEventListener("click", drawAllGroups);
+$("exportBtn").addEventListener("click", exportResults);
+$("resetBtn").addEventListener("click", resetTournament);
+$("transmissionBtn").addEventListener("click", enterTransmission);
+$("exitTransmission").addEventListener("click", exitTransmissionMode);
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && publicMode) {
+    exitTransmissionMode();
+    return;
+  }
+  if (event.target.matches("input, textarea, select")) return;
+  if (event.code === "Space") {
+    event.preventDefault();
+    drawAllGroups();
+  }
+});
+
+render();
+</script>
+
+</body>
+</html>
