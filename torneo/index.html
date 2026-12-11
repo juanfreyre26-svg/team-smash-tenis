@@ -1,0 +1,813 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team Smash Tenis - Torneo Dobles</title>
+
+<style>
+:root {
+  --navy: #102a43;
+  --blue: #1677c8;
+  --green: #20a56b;
+  --bg: #f3f6fa;
+  --line: #dce4ed;
+  --muted: #627387;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  font-family: Arial, sans-serif;
+  color: #182b3d;
+}
+
+header {
+  background: linear-gradient(120deg, #102a43, #1767a6);
+  color: white;
+  padding: 25px 16px;
+}
+
+.container {
+  max-width: 1200px;
+  margin: auto;
+  padding: 0 16px;
+}
+
+h1 { margin: 0 0 6px; }
+h2 { font-size: 20px; margin: 0 0 15px; }
+h3 { margin: 0 0 12px; }
+
+main { padding: 20px 0 50px; }
+
+.panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 3px 12px #102a430a;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.spacer { flex: 1; }
+
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 14px;
+  background: var(--blue);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #e8eef5;
+  color: #18334c;
+}
+
+input {
+  border: 1px solid #cbd6e2;
+  border-radius: 7px;
+  padding: 8px;
+  font: inherit;
+  min-width: 0;
+}
+
+input[type="number"] { width: 75px; }
+
+.team-input { width: 145px; }
+
+.status {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.tag {
+  display: inline-block;
+  background: #e8f1fb;
+  color: #14558b;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.notice {
+  padding: 12px;
+  border-radius: 9px;
+  background: #edf5ff;
+  color: #244c70;
+  font-size: 13px;
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+th, td {
+  border-bottom: 1px solid var(--line);
+  padding: 9px 5px;
+  text-align: center;
+}
+
+th {
+  background: #f3f7fb;
+  color: #41566c;
+}
+
+td:first-child, th:first-child { text-align: left; }
+
+.match {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  margin: 9px 0;
+}
+
+.match-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+.scoreline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.scoreline span {
+  flex: 1;
+  min-width: 100px;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin: 15px 0;
+}
+
+.tabs button {
+  background: #e8eef5;
+  color: #18334c;
+}
+
+.tabs button.active {
+  background: var(--navy);
+  color: white;
+}
+
+.success { color: #087443; }
+.error { color: #b42332; }
+
+@media(max-width: 600px) {
+  .panel { padding: 12px; }
+  .team-input { width: 115px; }
+  table { font-size: 11px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="container">
+    <h1>🎾 TEAM SMASH TENIS</h1>
+    <p>Torneo de dobles · Super Tie-Break a 10 puntos</p>
+  </div>
+</header>
+
+<main class="container">
+
+<section class="panel">
+  <div class="row">
+    <div>
+      <h2>Administración del torneo</h2>
+      <div class="status">
+        Acceso directo · Sin login · Firebase Realtime Database
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+    <span id="connection" class="tag">Conectando...</span>
+  </div>
+
+  <p id="message" class="status"></p>
+
+  <div class="row">
+    <button id="saveNamesBtn" class="secondary">
+      Guardar nombres
+    </button>
+
+    <button id="initBtn" class="secondary">
+      Inicializar torneo
+    </button>
+
+    <button id="exportBtn" class="secondary">
+      Exportar JSON
+    </button>
+
+    <label>
+      Importar JSON
+      <input id="importFile" type="file" accept=".json">
+    </label>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="row">
+    <div>
+      <h2>Grupos y posiciones</h2>
+      <p class="status">
+        Clasifican los 2 primeros de cada grupo y los 2 mejores terceros.
+      </p>
+    </div>
+
+    <div class="spacer"></div>
+    <span class="tag">12 duplas · 3 grupos · 8 clasificados</span>
+  </div>
+
+  <div id="groups" class="groups"></div>
+</section>
+
+<section class="panel">
+  <h2>Partidos de grupos</h2>
+
+  <div class="notice">
+    Formato: Super Tie-Break a 10 puntos, con diferencia mínima de 2.
+    El ganador debe alcanzar al menos 10 puntos y superar al rival por 2.
+  </div>
+
+  <div id="matchTabs" class="tabs"></div>
+  <div id="matches"></div>
+</section>
+
+<section class="panel">
+  <h2>Clasificados a cuartos de final</h2>
+  <div id="qualifiers" class="groups"></div>
+</section>
+
+</main>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+
+import {
+  getDatabase,
+  ref,
+  onValue,
+  set
+}
+from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCG4kYYDgoIVcdkfOiTphC_HE5bVnhiIO0",
+  authDomain: "team-smash-tenis.firebaseapp.com",
+  databaseURL: "https://team-smash-tenis-default-rtdb.firebaseio.com",
+  projectId: "team-smash-tenis",
+  storageBucket: "team-smash-tenis.firebasestorage.app",
+  messagingSenderId: "1061090574774",
+  appId: "1:1061090574774:web:a41fb7a913b4e9556f0117"
+};
+
+// Firebase
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const tournamentRef = ref(
+  db,
+  "tournaments/team-smash-dobles-2026"
+);
+
+// Elementos
+const $ = id => document.getElementById(id);
+
+let data = null;
+let activeGroup = "A";
+let initialized = false;
+let saving = false;
+
+// Datos iniciales
+const defaultData = {
+  groups: {
+    A: ["Dupla A1", "Dupla A2", "Dupla A3", "Dupla A4"],
+    B: ["Dupla B1", "Dupla B2", "Dupla B3", "Dupla B4"],
+    C: ["Dupla C1", "Dupla C2", "Dupla C3", "Dupla C4"]
+  },
+  matches: {}
+};
+
+// Crear los 18 partidos
+function createMatches() {
+
+  const matches = {};
+
+  const combinations = [
+    [0,1],
+    [2,3],
+    [0,2],
+    [1,3],
+    [0,3],
+    [1,2]
+  ];
+
+  ["A","B","C"].forEach(group => {
+
+    combinations.forEach((pair,index) => {
+
+      matches[group + "-" + (index+1)] = {
+        a: pair[0],
+        b: pair[1],
+        sa: "",
+        sb: ""
+      };
+
+    });
+
+  });
+
+  return matches;
+}
+
+// Mensajes
+function message(text, type = "") {
+  $("message").textContent = text;
+  $("message").className = "status " + type;
+}
+
+// Escape HTML
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+// Guardar información
+async function saveData() {
+
+  if (saving) return;
+
+  saving = true;
+
+  try {
+    await set(tournamentRef, data);
+  } catch(error) {
+    message("Error guardando Firebase: " + error.message, "error");
+    throw error;
+  } finally {
+    saving = false;
+  }
+}
+
+// Calcular tabla de posiciones
+function standings(group) {
+
+  const teams = data.groups[group].map((name,index) => ({
+    index,
+    name,
+    played: 0,
+    wins: 0,
+    losses: 0,
+    pointsFor: 0,
+    pointsAgainst: 0
+  }));
+
+  Object.entries(data.matches)
+    .filter(([key]) => key.startsWith(group + "-"))
+    .forEach(([,match]) => {
+
+      if(match.sa === "" || match.sb === "") return;
+
+      const a = Number(match.sa);
+      const b = Number(match.sb);
+
+      if(!Number.isFinite(a) || !Number.isFinite(b)) return;
+
+      const teamA = teams[match.a];
+      const teamB = teams[match.b];
+
+      if(!teamA || !teamB) return;
+
+      teamA.played++;
+      teamB.played++;
+
+      teamA.pointsFor += a;
+      teamA.pointsAgainst += b;
+
+      teamB.pointsFor += b;
+      teamB.pointsAgainst += a;
+
+      if(a > b) {
+        teamA.wins++;
+        teamB.losses++;
+      } else {
+        teamB.wins++;
+        teamA.losses++;
+      }
+
+    });
+
+  // Desempate:
+  // 1. Más partidos ganados
+  // 2. Más puntos a favor
+  // 3. Menos puntos en contra
+  return teams.sort((a,b) =>
+    b.wins - a.wins ||
+    b.pointsFor - a.pointsFor ||
+    a.pointsAgainst - b.pointsAgainst ||
+    a.index - b.index
+  );
+}
+
+// Obtener clasificados
+function getQualifiers() {
+
+  const firstSix = [];
+  const thirds = [];
+
+  ["A","B","C"].forEach(group => {
+
+    const table = standings(group);
+
+    firstSix.push(
+      ...table.slice(0,2).map(team => ({
+        ...team,
+        group
+      }))
+    );
+
+    thirds.push({
+      ...table[2],
+      group
+    });
+
+  });
+
+  thirds.sort((a,b) =>
+    b.wins - a.wins ||
+    b.pointsFor - a.pointsFor ||
+    a.pointsAgainst - b.pointsAgainst ||
+    a.group.localeCompare(b.group)
+  );
+
+  return [...firstSix, ...thirds.slice(0,2)];
+}
+
+// Dibujar grupos
+function renderGroups() {
+
+  $("groups").innerHTML = ["A","B","C"].map(group => {
+
+    const table = standings(group);
+
+    return `
+      <div class="panel">
+        <h3>Grupo ${group}</h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Dupla</th>
+              <th>PJ</th>
+              <th>PG</th>
+              <th>PP</th>
+              <th>PF</th>
+              <th>PC</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${table.map(team => `
+              <tr>
+                <td>
+                  <input
+                    class="team-input"
+                    data-group="${group}"
+                    data-index="${team.index}"
+                    value="${escapeHTML(data.groups[group][team.index])}"
+                  >
+                </td>
+                <td>${team.played}</td>
+                <td>${team.wins}</td>
+                <td>${team.losses}</td>
+                <td>${team.pointsFor}</td>
+                <td>${team.pointsAgainst}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+  }).join("");
+
+}
+
+// Pestañas de grupos
+function renderTabs() {
+
+  $("matchTabs").innerHTML = ["A","B","C"].map(group => `
+    <button
+      class="${group === activeGroup ? "active" : ""}"
+      data-tab="${group}">
+      Grupo ${group}
+    </button>
+  `).join("");
+
+  $("matchTabs").querySelectorAll("button").forEach(button => {
+
+    button.onclick = () => {
+      activeGroup = button.dataset.tab;
+      renderTabs();
+      renderMatches();
+    };
+
+  });
+
+}
+
+// Dibujar partidos
+function renderMatches() {
+
+  const matches = Object.entries(data.matches)
+    .filter(([key]) => key.startsWith(activeGroup + "-"));
+
+  $("matches").innerHTML = matches.map(([key,match],index) => {
+
+    const teamA = data.groups[activeGroup][match.a];
+    const teamB = data.groups[activeGroup][match.b];
+
+    const finished = match.sa !== "" && match.sb !== "";
+
+    return `
+      <div class="match">
+
+        <div class="match-top">
+          <span>Partido ${index+1}</span>
+          <span class="status">
+            ${finished ? "Finalizado" : "Pendiente"}
+          </span>
+        </div>
+
+        <div class="scoreline">
+
+          <span>${escapeHTML(teamA)}</span>
+
+          <input
+            type="number"
+            min="0"
+            data-score="${key}"
+            data-side="sa"
+            value="${escapeHTML(match.sa)}"
+          >
+
+          <b>–</b>
+
+          <input
+            type="number"
+            min="0"
+            data-score="${key}"
+            data-side="sb"
+            value="${escapeHTML(match.sb)}"
+          >
+
+          <span>${escapeHTML(teamB)}</span>
+
+        </div>
+
+      </div>
+    `;
+
+  }).join("");
+
+  $("matches").querySelectorAll("input").forEach(input => {
+
+    input.addEventListener("change", async () => {
+
+      const key = input.dataset.score;
+      const side = input.dataset.side;
+      const value = input.value.trim();
+
+      const match = data.matches[key];
+      const other = side === "sa" ? match.sb : match.sa;
+
+      if(value !== "" &&
+        (!Number.isInteger(Number(value)) || Number(value) < 0)) {
+        message("Ingresa puntajes enteros válidos.", "error");
+        renderMatches();
+        return;
+      }
+
+      if(value !== "" && other !== "") {
+
+        const a = Number(side === "sa" ? value : match.sa);
+        const b = Number(side === "sb" ? value : match.sb);
+
+        if(Math.max(a,b) < 10 || Math.abs(a-b) < 2) {
+          message(
+            "Resultado inválido. Se necesita llegar a 10 y ganar por 2.",
+            "error"
+          );
+          renderMatches();
+          return;
+        }
+
+      }
+
+      match[side] = value;
+
+      try {
+        await saveData();
+        renderAll();
+        message("Resultado guardado correctamente.", "success");
+      } catch(error) {}
+
+    });
+
+  });
+
+}
+
+// Dibujar clasificados
+function renderQualifiers() {
+
+  const qualifiers = getQualifiers();
+
+  $("qualifiers").innerHTML = qualifiers.map((team,index) => `
+    <div class="match">
+      <b>${index+1}. ${escapeHTML(team.name)}</b>
+
+      <div class="status">
+        Grupo ${team.group} ·
+        PG ${team.wins} ·
+        PF ${team.pointsFor} ·
+        PC ${team.pointsAgainst}
+      </div>
+    </div>
+  `).join("");
+
+}
+
+// Render general
+function renderAll() {
+
+  if(!data) return;
+
+  renderGroups();
+  renderTabs();
+  renderMatches();
+  renderQualifiers();
+
+}
+
+// Firebase: escuchar cambios en tiempo real
+onValue(tournamentRef, snapshot => {
+
+  const value = snapshot.val();
+
+  if(value && value.groups && value.matches) {
+
+    data = value;
+    initialized = true;
+
+    $("connection").textContent = "Firebase conectado";
+
+  } else {
+
+    data = structuredClone(defaultData);
+    data.matches = createMatches();
+
+    initialized = false;
+
+    $("connection").textContent = "Pendiente de inicializar";
+
+  }
+
+  renderAll();
+
+}, error => {
+
+  $("connection").textContent = "Error de conexión";
+  message("Error Firebase: " + error.message, "error");
+
+});
+
+// Inicializar torneo
+$("initBtn").onclick = async () => {
+
+  if(initialized &&
+    !confirm("Ya existen datos. ¿Deseas reemplazarlos?")) return;
+
+  data = structuredClone(defaultData);
+  data.matches = createMatches();
+
+  try {
+    await saveData();
+    initialized = true;
+    renderAll();
+    message("Torneo inicializado correctamente.", "success");
+  } catch(error) {}
+
+};
+
+// Guardar nombres
+$("saveNamesBtn").onclick = async () => {
+
+  document.querySelectorAll("[data-group][data-index]")
+    .forEach(input => {
+
+      data.groups[input.dataset.group][Number(input.dataset.index)] =
+        input.value.trim() || "Dupla";
+
+    });
+
+  try {
+    await saveData();
+    renderAll();
+    message("Nombres guardados correctamente.", "success");
+  } catch(error) {}
+
+};
+
+// Exportar respaldo
+$("exportBtn").onclick = () => {
+
+  const blob = new Blob(
+    [JSON.stringify(data,null,2)],
+    {type:"application/json"}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "respaldo-team-smash-dobles.json";
+  link.click();
+
+  URL.revokeObjectURL(url);
+
+};
+
+// Importar respaldo
+$("importFile").onchange = async event => {
+
+  const file = event.target.files[0];
+
+  if(!file) return;
+
+  try {
+
+    const imported = JSON.parse(await file.text());
+
+    if(!imported.groups || !imported.matches) {
+      throw new Error("Formato JSON inválido");
+    }
+
+    data = imported;
+
+    await saveData();
+
+    renderAll();
+
+    message("Respaldo importado correctamente.", "success");
+
+  } catch(error) {
+
+    message("Error importando: " + error.message, "error");
+
+  }
+
+  event.target.value = "";
+
+};
+
+</script>
+</body>
+</html>
